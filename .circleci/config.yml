@@ -12,7 +12,15 @@ jobs:
     <<: *defaults
     working_directory: /tmp/repos/smile-commons
     steps:
-      - checkout
+      # clone over https since the repository is public and does not require an ssh key
+      - run:
+          name: "Checkout code over HTTPS..."
+          command: |
+            git init --quiet .
+            git remote add origin https://github.com/mskcc/smile-commons.git
+            git fetch --depth 1 origin "$CIRCLE_SHA1"
+            git checkout --quiet --detach FETCH_HEAD
+            git log -1 --oneline
       - run:
           name: "Build project..."
           command: mvn clean install
